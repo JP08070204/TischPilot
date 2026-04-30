@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tisch reservieren – Restaurant Muster</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #ffffff;
+      color: #111111;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      max-width: 520px;
+      width: 100%;
+      padding: 2.5rem 2rem;
+    }
+
+    .card-header {
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #111111;
+    }
+
+    .subtitle {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #555555;
+    }
+
+    .whatsapp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: 0.25rem 0.75rem;
+      margin-top: 0.6rem;
+    }
+
+    .whatsapp-badge svg {
+      flex-shrink: 0;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #eeeeee;
+      margin: 1.5rem 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #333333;
+      margin-bottom: 0.35rem;
+    }
+
+    label .required {
+      color: #C14A1A;
+      margin-left: 2px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #cccccc;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      color: #111111;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #C14A1A;
+      box-shadow: 0 0 0 3px rgba(193, 74, 26, 0.12);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      padding-right: 2.2rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #888888;
+      margin-top: 0.25rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.8rem 1rem;
+      background-color: #C14A1A;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-submit:hover {
+      background-color: #a83d14;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .success-msg {
+      display: none;
+      margin-top: 1.25rem;
+      background: #fff8f5;
+      border: 1px solid #C14A1A;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.9rem;
+      color: #C14A1A;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .date-dropdowns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 1.75rem 1.25rem;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>Tisch reservieren bei Restaurant Muster</h1>
+      <p class="subtitle">Schnell, einfach und direkt – Ihr Tisch in Stuttgart.</p>
+      <span class="whatsapp-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.532 5.849L.054 23.41a.5.5 0 0 0 .612.612l5.483-1.454A11.935 11.935 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.858 9.858 0 0 1-5.031-1.376l-.36-.214-3.733.989.998-3.648-.235-.374A9.855 9.855 0 0 1 2.118 12C2.118 6.534 6.534 2.118 12 2.118c5.466 0 9.882 4.416 9.882 9.882 0 5.466-4.416 9.882-9.882 9.882z"/>
+        </svg>
+        Sie erhalten eine WhatsApp-Bestätigung.
+      </span>
+    </div>
+
+    <hr class="divider" />
+
+    <form id="reservationForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">Vorname <span class="required">*</span></label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            placeholder="z. B. Maria"
+            required
+            autocomplete="given-name"
+          />
+        </div>
+        <div class="form-group">
+          <label for="lastName">Nachname <span class="required">*</span></label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            placeholder="z. B. Müller"
+            required
+            autocomplete="family-name"
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Datum <span class="required">*</span></label>
+          <div class="date-dropdowns">
+            <select id="dateDay" name="dateDay" required>
+              <option value="" disabled selected>Tag</option>
+            </select>
+            <select id="dateMonth" name="dateMonth" required>
+              <option value="" disabled selected>Monat</option>
+            </select>
+            <select id="dateYear" name="dateYear" required>
+              <option value="" disabled selected>Jahr</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="time">Uhrzeit <span class="required">*</span></label>
+          <select id="time" name="time" required>
+            <option value="" disabled selected>Bitte wählen</option>
+            <option value="17:00">17:00 Uhr</option>
+            <option value="17:30">17:30 Uhr</option>
+            <option value="18:00">18:00 Uhr</option>
+            <option value="18:30">18:30 Uhr</option>
+            <option value="19:00">19:00 Uhr</option>
+            <option value="19:30">19:30 Uhr</option>
+            <option value="20:00">20:00 Uhr</option>
+            <option value="20:30">20:30 Uhr</option>
+            <option value="21:00">21:00 Uhr</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="guests">Personen <span class="required">*</span></label>
+          <select id="guests" name="guests" required>
+            <option value="" disabled selected>Anzahl</option>
+            <option value="1">1 Person</option>
+            <option value="2">2 Personen</option>
+            <option value="3">3 Personen</option>
+            <option value="4">4 Personen</option>
+            <option value="5">5 Personen</option>
+            <option value="6">6 Personen</option>
+            <option value="7">7 Personen</option>
+            <option value="8">8 Personen</option>
+            <option value="9">9 Personen</option>
+            <option value="10">10 Personen</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="phone">Telefon (WhatsApp) <span class="required">*</span></label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="+49 711 …"
+            required
+            autocomplete="tel"
+          />
+          <span class="hint">Für Ihre Bestätigung via WhatsApp</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="comment">Anmerkungen <span style="font-weight:400;color:#888">(optional)</span></label>
+        <textarea
+          id="comment"
+          name="comment"
+          placeholder="z. B. Allergie, Kinderstuhl, Geburtstagsfeier …"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit">Jetzt reservieren</button>
+
+      <div class="success-msg" id="successMsg">
+        Vielen Dank! Ihre Reservierung wurde übermittelt. Sie erhalten in Kürze eine WhatsApp-Bestätigung.
+        <div style="margin-top:0.6rem;font-size:0.8rem;">
+          <a href="admin.html" style="color:#C14A1A;font-weight:600;text-decoration:none;">→ Zur Admin-Übersicht</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const { createClient } = supabase;
+    const db = createClient(
+      'https://nrfkydmdaxyewcqygcns.supabase.co',
+      'sb_publishable_EhJJW3g5WSSI3W4WEO_Z4Q_W2LRbJhH'
+    );
+
+    const form = document.getElementById('reservationForm');
+
+    (function () {
+      const dayEl = document.getElementById('dateDay');
+      for (let i = 1; i <= 31; i++) {
+        const o = document.createElement('option');
+        o.value = i; o.textContent = i;
+        dayEl.appendChild(o);
+      }
+      const monthNames = ['Januar','Februar','März','April','Mai','Juni',
+                          'Juli','August','September','Oktober','November','Dezember'];
+      const monEl = document.getElementById('dateMonth');
+      monthNames.forEach(function (name, i) {
+        const o = document.createElement('option');
+        o.value = i + 1; o.textContent = (i + 1) + ' – ' + name;
+        monEl.appendChild(o);
+      });
+    })();
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const required = form.querySelectorAll('[required]');
+      let valid = true;
+
+      required.forEach(function (field) {
+        if (!field.value.trim()) {
+          field.style.borderColor = '#C14A1A';
+          valid = false;
+        } else {
+          field.style.borderColor = '';
+        }
+      });
+
+      if (!valid) return;
+
+      const btn = form.querySelector('.btn-submit');
+      btn.textContent = 'Wird gesendet …';
+      btn.disabled = true;
+
+      const day   = String(document.getElementById('dateDay').value).padStart(2, '0');
+      const month = String(document.getElementById('dateMonth').value).padStart(2, '0');
+      const year  = document.getElementById('dateYear').value;
+
+      const { error } = await db.from('reservations').insert({
+        first_name:       document.getElementById('firstName').value.trim(),
+        last_name:        document.getElementById('lastName').value.trim(),
+        reservation_date: `${year}-${month}-${day}`,
+        reservation_time: document.getElementById('time').value,
+        guests:           parseInt(document.getElementById('guests').value, 10),
+        phone:            document.getElementById('phone').value.trim(),
+        comment:          document.getElementById('comment').value.trim()
+      });
+
+      if (error) {
+        alert('Fehler: ' + error.message + ' (Code: ' + error.code + ')');
+        btn.textContent = 'Jetzt reservieren';
+        btn.disabled = false;
+        return;
+      }
+
+      document.getElementById('successMsg').style.display = 'block';
+      btn.textContent = 'Reservierung gesendet ✓';
+      btn.style.backgroundColor = '#2e7d32';
+      form.reset();
+    });
+  </script>
+</body>
+</html>

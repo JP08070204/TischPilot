@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TischPilot – Admin</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f5f5f5;
+      color: #111111;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #C14A1A;
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: #C14A1A;
+      border-radius: 50%;
+    }
+
+    .header-meta {
+      font-size: 0.82rem;
+      color: #888888;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .page-subtitle {
+      font-size: 0.88rem;
+      color: #666666;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── Stats row ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #888888;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .stat-value.orange { color: #C14A1A; }
+    .stat-value.green  { color: #2e7d32; }
+    .stat-value.red    { color: #c62828; }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .filter-bar input[type="search"] {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cccccc;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      color: #111111;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .filter-bar input[type="search"]:focus {
+      border-color: #C14A1A;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      border: 1px solid #cccccc;
+      border-radius: 20px;
+      background: #ffffff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #444444;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #C14A1A;
+      border-color: #C14A1A;
+      color: #ffffff;
+    }
+
+    /* ── Table card ── */
+    .table-card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: #fafafa;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #777777;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fdf7f5;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .td-name {
+      font-weight: 600;
+    }
+
+    .td-phone {
+      color: #555555;
+      font-size: 0.85rem;
+    }
+
+    /* ── Status badge ── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-pending {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .badge-confirmed {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .badge-cancelled {
+      background: #ffebee;
+      color: #c62828;
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+
+    /* ── No-Show Risiko ── */
+    .risk-high   { background: #ffebee; color: #c62828; }
+    .risk-medium { background: #fff3e0; color: #e65100; }
+    .risk-low    { background: #e8f5e9; color: #2e7d32; }
+
+    /* ── Action buttons ── */
+    .actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      padding: 0.35rem 0.85rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-confirm {
+      background: #2e7d32;
+      color: #ffffff;
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+      background: #256128;
+    }
+
+    .btn-cancel {
+      background: #c62828;
+      color: #ffffff;
+    }
+
+    .btn-cancel:hover:not(:disabled) {
+      background: #a82020;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #aaaaaa;
+      font-size: 0.9rem;
+    }
+
+    /* ── Toast notification ── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #333333;
+      color: #ffffff;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 1.25rem 1rem; }
+      .filter-bar input[type="search"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="logo" href="#">
+      <span class="logo-dot"></span>
+      TischPilot Admin
+    </a>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <a href="booking.html" style="font-size:0.82rem;color:#C14A1A;text-decoration:none;font-weight:600;">+ Neue Reservierung</a>
+      <span class="header-meta">Restaurant Muster · Stuttgart</span>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="page-title">Reservierungsübersicht</h1>
+    <p class="page-subtitle">Alle eingegangenen Reservierungen auf einen Blick.</p>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Gesamt</div>
+        <div class="stat-value orange" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ausstehend</div>
+        <div class="stat-value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bestätigt</div>
+        <div class="stat-value green" id="statConfirmed">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Storniert</div>
+        <div class="stat-value red" id="statCancelled">0</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="searchInput" placeholder="Name oder Telefon suchen …" />
+      <button class="filter-btn active" data-filter="all">Alle</button>
+      <button class="filter-btn" data-filter="pending">Ausstehend</button>
+      <button class="filter-btn" data-filter="confirmed">Bestätigt</button>
+      <button class="filter-btn" data-filter="cancelled">Storniert</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Datum</th>
+              <th>Uhrzeit</th>
+              <th>Personen</th>
+              <th>Telefon</th>
+              <th>Status</th>
+              <th>Risiko</th>
+              <th>Aktionen</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+          </tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          Keine Reservierungen gefunden.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const { createClient } = supabase;
+    const db = createClient(
+      'https://nrfkydmdaxyewcqygcns.supabase.co',
+      'sb_publishable_EhJJW3g5WSSI3W4WEO_Z4Q_W2LRbJhH'
+    );
+
+    let reservations = [];
+    let activeFilter = 'all';
+    let searchTerm = '';
+
+    async function loadFromSupabase() {
+      const { data, error } = await db
+        .from('reservations')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) { console.error(error); return; }
+      reservations = data;
+      render();
+    }
+
+    function formatDate(str) {
+      if (!str) return '';
+      if (str.includes('.')) return str;
+      const [y, m, d] = str.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatId(id) {
+      return '#' + String(id).slice(-8);
+    }
+
+    function statusLabel(status) {
+      const map = { pending: 'Ausstehend', confirmed: 'Bestätigt', cancelled: 'Storniert' };
+      return map[status] || status;
+    }
+
+    function statusClass(status) {
+      const map = { pending: 'badge-pending', confirmed: 'badge-confirmed', cancelled: 'badge-cancelled' };
+      return map[status] || '';
+    }
+
+    function noShowRisk(r) {
+      // Handles yyyy-mm-dd (from <input type="date">) and dd.mm.yyyy defensively
+      function parseReservationDate(str) {
+        if (!str) return null;
+        if (str.includes('.')) {
+          const [d, m, y] = str.split('.').map(Number);
+          return new Date(y, m - 1, d);
+        }
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      const now     = new Date();
+      const resDate = parseReservationDate(r.reservation_date);
+      if (!resDate) return { label: 'NIEDRIG', cls: 'risk-low' };
+
+      const [h, min]      = (r.reservation_time || '00:00').split(':').map(Number);
+      const reservationDt = new Date(resDate.getFullYear(), resDate.getMonth(), resDate.getDate(), h, min);
+      const hoursUntil    = (reservationDt - now) / (60 * 60 * 1000);
+
+      // Already past → no longer relevant
+      if (reservationDt < now)
+        return { label: 'NIEDRIG', cls: 'risk-low' };
+
+      // Compare using local date components to avoid UTC offset bugs
+      const isToday = resDate.getFullYear() === now.getFullYear() &&
+                      resDate.getMonth()    === now.getMonth()    &&
+                      resDate.getDate()     === now.getDate();
+
+      if (r.guests >= 6 || (isToday && hoursUntil < 2))
+        return { label: 'HOCH',    cls: 'risk-high'   };
+
+      if (r.guests >= 3 || isToday)
+        return { label: 'MITTEL',  cls: 'risk-medium' };
+
+      return { label: 'NIEDRIG', cls: 'risk-low' };
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent     = reservations.length;
+      document.getElementById('statPending').textContent   = reservations.filter(r => r.status === 'pending').length;
+      document.getElementById('statConfirmed').textContent = reservations.filter(r => r.status === 'confirmed').length;
+      document.getElementById('statCancelled').textContent = reservations.filter(r => r.status === 'cancelled').length;
+    }
+
+    function render() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      const sorted = reservations.slice().sort((a, b) =>
+        (b.created_at || '') > (a.created_at || '') ? 1 : -1
+      );
+
+      const filtered = sorted.filter(r => {
+        const matchFilter = activeFilter === 'all' || r.status === activeFilter;
+        const q = searchTerm.toLowerCase();
+        const matchSearch = !q ||
+          r.first_name.toLowerCase().includes(q) ||
+          r.last_name.toLowerCase().includes(q) ||
+          r.phone.includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      document.getElementById('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
+
+      filtered.forEach(r => {
+        const safeComment = r.comment
+          ? r.comment.replace(/"/g, '&quot;').replace(/</g, '&lt;')
+          : '';
+        const shortComment = r.comment && r.comment.length > 40
+          ? r.comment.slice(0, 40) + '…'
+          : r.comment;
+
+        const tr = document.createElement('tr');
+        if (r.status === 'cancelled') tr.style.opacity = '0.55';
+
+        tr.innerHTML = `
+          <td style="color:#aaa;font-size:0.8rem">${formatId(r.id)}</td>
+          <td class="td-name">
+            ${r.first_name} ${r.last_name}
+            ${r.comment ? `<div style="font-size:0.75rem;color:#888;font-weight:400;white-space:normal;max-width:180px;" title="${safeComment}">&#128172; ${shortComment}</div>` : ''}
+          </td>
+          <td>${formatDate(r.reservation_date)}</td>
+          <td>${r.reservation_time} Uhr</td>
+          <td>${r.guests} ${r.guests === 1 ? 'Person' : 'Personen'}</td>
+          <td class="td-phone">${r.phone}</td>
+          <td><span class="badge ${statusClass(r.status)}">${statusLabel(r.status)}</span></td>
+          <td><span class="badge ${noShowRisk(r).cls}">${noShowRisk(r).label}</span></td>
+          <td>
+            <div class="actions">
+              <button
+                class="btn btn-confirm"
+                data-id="${r.id}" data-action="confirmed"
+                ${r.status === 'confirmed' || r.status === 'cancelled' ? 'disabled' : ''}
+              >Bestätigen</button>
+              <button
+                class="btn btn-cancel"
+                data-id="${r.id}" data-action="cancelled"
+                ${r.status === 'cancelled' ? 'disabled' : ''}
+              >Stornieren</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateStats();
+    }
+
+    async function changeStatus(id, newStatus) {
+      const { error } = await db
+        .from('reservations')
+        .update({ status: newStatus })
+        .eq('id', id);
+
+      if (error) { console.error(error); return; }
+
+      const r = reservations.find(x => String(x.id) === String(id));
+      if (r) r.status = newStatus;
+      render();
+
+      const msg = newStatus === 'confirmed'
+        ? `Reservierung von ${r.first_name} ${r.last_name} bestätigt.`
+        : `Reservierung von ${r.first_name} ${r.last_name} storniert.`;
+      showToast(msg);
+    }
+
+    document.getElementById('tableBody').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn || btn.disabled) return;
+      changeStatus(btn.dataset.id, btn.dataset.action);
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchTerm = e.target.value;
+      render();
+    });
+
+    window.addEventListener('focus', () => loadFromSupabase());
+
+    loadFromSupabase();
+  </script>
+</body>
+</html>
