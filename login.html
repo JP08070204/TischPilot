@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TischPilot – Login</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f5f5f5;
+      color: #111111;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #C14A1A;
+      margin-bottom: 1.75rem;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: #C14A1A;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 1.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #111;
+      outline: none;
+      transition: border-color 0.15s;
+      margin-bottom: 1.1rem;
+    }
+
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      border-color: #C14A1A;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.7rem;
+      background: #C14A1A;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      margin-top: 0.25rem;
+    }
+
+    .btn-login:hover {
+      background: #a83d15;
+    }
+
+    .btn-login:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      display: none;
+      background: #ffebee;
+      color: #c62828;
+      border-radius: 7px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      TischPilot Admin
+    </div>
+
+    <h1>Anmelden</h1>
+    <p class="subtitle">Bitte melde dich an, um das Dashboard zu öffnen.</p>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <form id="loginForm">
+      <label for="email">E-Mail</label>
+      <input type="email" id="email" placeholder="name@restaurant.de" required autocomplete="email" />
+
+      <label for="password">Passwort</label>
+      <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
+
+      <button type="submit" class="btn-login" id="submitBtn">Anmelden</button>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const { createClient } = supabase;
+    const db = createClient(
+      'https://nrfkydmdaxyewcqygcns.supabase.co',
+      'sb_publishable_EhJJW3g5WSSI3W4WEO_Z4Q_W2LRbJhH'
+    );
+
+    // Wenn bereits eingeloggt → direkt zum Admin
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.replace('admin.html');
+    });
+
+    const form      = document.getElementById('loginForm');
+    const emailEl   = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorMsg  = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('show');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Anmelden …';
+
+      const { error } = await db.auth.signInWithPassword({
+        email:    emailEl.value.trim(),
+        password: passwordEl.value,
+      });
+
+      if (error) {
+        errorMsg.textContent = 'E-Mail oder Passwort ist falsch.';
+        errorMsg.classList.add('show');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Anmelden';
+        return;
+      }
+
+      window.location.replace('admin.html');
+    });
+  </script>
+</body>
+</html>

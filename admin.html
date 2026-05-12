@@ -325,18 +325,19 @@
 </head>
 <body>
 
-  <header>
+  <header style="display:none">
     <a class="logo" href="#">
       <span class="logo-dot"></span>
       TischPilot Admin
     </a>
     <div style="display:flex;align-items:center;gap:1rem;">
       <a href="booking.html" style="font-size:0.82rem;color:#C14A1A;text-decoration:none;font-weight:600;">+ Neue Reservierung</a>
-      <span class="header-meta">Restaurant Muster · Stuttgart</span>
+      <span class="header-meta" id="userEmail"></span>
+      <button id="logoutBtn" style="padding:0.35rem 0.85rem;border:1px solid #cccccc;border-radius:6px;background:#fff;font-size:0.82rem;font-weight:600;cursor:pointer;color:#444;transition:background 0.12s;">Abmelden</button>
     </div>
   </header>
 
-  <main>
+  <main style="display:none">
     <h1 class="page-title">Reservierungsübersicht</h1>
     <p class="page-subtitle">Alle eingegangenen Reservierungen auf einen Blick.</p>
 
@@ -403,6 +404,31 @@
       'sb_publishable_EhJJW3g5WSSI3W4WEO_Z4Q_W2LRbJhH'
     );
 
+    // ── Auth-Schutz: Seite sofort sperren wenn nicht eingeloggt ──
+    let currentUserId = null;
+
+    (async () => {
+      try {
+        const { data, error } = await db.auth.getSession();
+        if (error || !data.session) {
+          window.location.replace('login.html');
+          return;
+        }
+        currentUserId = data.session.user.id;
+        document.getElementById('userEmail').textContent = data.session.user.email;
+        document.querySelector('header').style.display = '';
+        document.querySelector('main').style.display = '';
+        loadFromSupabase();
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    })();
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.replace('login.html');
+    });
+
     let reservations = [];
     let activeFilter = 'all';
     let searchTerm = '';
@@ -411,6 +437,7 @@
       const { data, error } = await db
         .from('reservations')
         .select('*')
+        .eq('restaurant_id', currentUserId)
         .order('created_at', { ascending: false });
       if (error) { console.error(error); return; }
       reservations = data;
@@ -594,8 +621,6 @@
     });
 
     window.addEventListener('focus', () => loadFromSupabase());
-
-    loadFromSupabase();
   </script>
 </body>
 </html>

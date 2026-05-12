@@ -327,6 +327,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ── KONFIGURATION ──────────────────────────────────────────────────────────
+    // Deine Supabase User-ID (Restaurant-ID):
+    // Supabase Dashboard → Authentication → Users → deine E-Mail → UUID kopieren
+    const RESTAURANT_ID = '5a04c584-2e80-4621-9f6f-72abb9eed148';
+    // ──────────────────────────────────────────────────────────────────────────
+
     const { createClient } = supabase;
     const db = createClient(
       'https://nrfkydmdaxyewcqygcns.supabase.co',
@@ -378,6 +384,7 @@
       const year  = document.getElementById('dateYear').value;
 
       const { error } = await db.from('reservations').insert({
+        restaurant_id:    RESTAURANT_ID,
         first_name:       document.getElementById('firstName').value.trim(),
         last_name:        document.getElementById('lastName').value.trim(),
         reservation_date: `${year}-${month}-${day}`,
