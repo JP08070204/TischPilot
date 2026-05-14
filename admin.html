@@ -286,6 +286,15 @@
       background: #a82020;
     }
 
+    .btn-whatsapp {
+      background: #25D366;
+      color: #ffffff;
+    }
+
+    .btn-whatsapp:hover:not(:disabled) {
+      background: #1EB556;
+    }
+
     /* ── Empty state ── */
     .empty-state {
       text-align: center;
@@ -565,6 +574,13 @@
                 data-id="${r.id}" data-action="cancelled"
                 ${r.status === 'cancelled' ? 'disabled' : ''}
               >Stornieren</button>
+              <a
+                class="btn btn-whatsapp"
+                href="${getWhatsAppUrl(r)}"
+                target="_blank"
+                rel="noopener"
+                style="${r.status === 'cancelled' ? 'pointer-events:none;opacity:0.35;' : ''}"
+              >📱 WhatsApp</a>
             </div>
           </td>
         `;
@@ -572,6 +588,61 @@
       });
 
       updateStats();
+    }
+
+    function getWhatsAppUrl(r) {
+      let phone = (r.phone || '').replace(/[\s\-\(\)]/g, '');
+      if (phone.startsWith('+')) phone = phone.slice(1);
+      if (phone.startsWith('0')) phone = '49' + phone.slice(1);
+
+      const firstName  = r.first_name || '';
+      const guestText  = r.guests === 1 ? '1 Person' : `${r.guests} Personen`;
+      const time       = r.reservation_time || '';
+      const restaurant = 'Restaurant Muster';
+
+      function parseDate(str) {
+        if (!str) return null;
+        if (str.includes('.')) {
+          const [d, m, y] = str.split('.').map(Number);
+          return new Date(y, m - 1, d);
+        }
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      const now     = new Date();
+      const resDate = parseDate(r.reservation_date);
+      let message   = '';
+
+      if (r.status === 'confirmed' && resDate) {
+        const isToday = resDate.getFullYear() === now.getFullYear() &&
+                        resDate.getMonth()    === now.getMonth()    &&
+                        resDate.getDate()     === now.getDate();
+
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const isTomorrow = resDate.getFullYear() === tomorrow.getFullYear() &&
+                           resDate.getMonth()    === tomorrow.getMonth()    &&
+                           resDate.getDate()     === tomorrow.getDate();
+
+        const [h, min]    = time.split(':').map(Number);
+        const resDt       = new Date(resDate.getFullYear(), resDate.getMonth(), resDate.getDate(), h, min || 0);
+        const hoursUntil  = (resDt - now) / 3600000;
+
+        if (isToday && hoursUntil >= 2 && hoursUntil <= 3) {
+          message = `Hallo ${firstName}, wir freuen uns auf Ihren Besuch heute um ${time} Uhr für ${guestText} bei ${restaurant}. Falls sich etwas geändert hat, antworten Sie gerne kurz. Bis später!`;
+        } else if (isTomorrow) {
+          message = `Hallo ${firstName}, kurze Erinnerung an Ihre Reservierung morgen um ${time} Uhr für ${guestText} bei ${restaurant}. Bitte bestätigen Sie kurz mit JA oder antworten Sie wenn Sie nicht mehr kommen können. Vielen Dank!`;
+        } else {
+          message = `Hallo ${firstName}, kurze Erinnerung an Ihre Reservierung am ${formatDate(r.reservation_date)} um ${time} Uhr für ${guestText} bei ${restaurant}. Wir freuen uns auf Sie!`;
+        }
+      } else if (r.status === 'pending') {
+        message = `Hallo ${firstName}, vielen Dank für Ihre Reservierung am ${formatDate(r.reservation_date)} um ${time} Uhr für ${guestText} bei ${restaurant}. Wir bestätigen hiermit Ihren Tisch. Bei Fragen einfach antworten!`;
+      } else {
+        message = `Hallo ${firstName}, bezüglich Ihrer Reservierung am ${formatDate(r.reservation_date)} um ${time} Uhr für ${guestText} bei ${restaurant}.`;
+      }
+
+      return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     }
 
     async function changeStatus(id, newStatus) {
